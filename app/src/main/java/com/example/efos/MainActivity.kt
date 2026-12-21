@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.widget.Button
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
@@ -15,6 +16,7 @@ import androidx.core.content.ContextCompat
 class MainActivity : AppCompatActivity() {
 
     private lateinit var statusText: TextView
+    private lateinit var keyInput: EditText
 
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -25,8 +27,23 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        val prefs = getSharedPreferences("efos_prefs", MODE_PRIVATE)
+
+        keyInput = EditText(this).apply {
+            hint = ""
+            setText(prefs.getString("gemini_api_key", "") ?: "")
+        }
+
+        val saveBtn = Button(this).apply {
+            text = "Anahtarı Kaydet"
+            setOnClickListener {
+                prefs.edit().putString("gemini_api_key", keyInput.text.toString().trim()).apply()
+                statusText.text = "API anahtarı kaydedildi."
+            }
+        }
+
         statusText = TextView(this).apply {
-            text = "Efoş hazır. Başlatmak için butona bas."
+            text = "Efoş hazır. Anahtarı kaydedip başlat."
             textSize = 18f
         }
 
@@ -38,6 +55,8 @@ class MainActivity : AppCompatActivity() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(48, 96, 48, 48)
+            addView(keyInput)
+            addView(saveBtn)
             addView(statusText)
             addView(startBtn)
         }
