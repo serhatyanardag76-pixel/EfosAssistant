@@ -1,7 +1,6 @@
 package com.example.efos
 
 import android.app.Notification
-import com.example.efos.BuildConfig
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.Service
@@ -33,7 +32,9 @@ class AssistantService : Service() {
     override fun onCreate() {
         super.onCreate()
         router = ActionRouter(this)
-        gemini = GeminiClient(BuildConfig.GEMINI_API_KEY)
+        val prefs = getSharedPreferences("efos_prefs", MODE_PRIVATE)
+val savedKey = prefs.getString("gemini_api_key", "") ?: ""
+gemini = GeminiClient(savedKey)
         createChannel()
         startForeground(101, buildNotification("Efoş hazır, dinliyor..."))
         startListeningLoop()
